@@ -211,7 +211,7 @@ Foam::tmp<Foam::surfaceScalarField>  Foam::incompressibleGasMetalMixture::surfac
 {
     if (evaporationConsidered_) {
 	const scalar dumpExpOrder = 2;
-	const scalar dumpInterval = 100;
+	const scalar dumpInterval = (Tcritical_ - thermo_.Tboiling()).value();
 
 	const surfaceScalarField excedBoilTempf = fvc::interpolate(T(), "interpolate(T)") - thermo_.Tboiling();
 	const dimensionedScalar dumpTempInterval("dumpTempInterva", dimTemperature, dumpInterval);
