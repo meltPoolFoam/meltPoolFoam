@@ -357,7 +357,7 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
         // clamp the seed too, in case a previous step left Tsurf_ corrupted
         Ts = min(max(max(Tsurf_.primitiveField(), Tcell), SMALL), Tcrit);
 
-        for (label iter = 0; iter < 1; ++iter)
+        for (label iter = 0; iter < 3; ++iter)
         {
             const scalarField pVap
             (
