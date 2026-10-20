@@ -359,13 +359,14 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
         (isInterface + (1 - isInterface)*belowReliable)*d/max(kappaM, SMALL)
     );
 
-    // Newton iterations on the whole field (2-3 suffice; f' >= 1)
+    // Newton iterations on the whole field; Ts <= Tcrit and pos0 keep f' >= 1
+    // (above Tcrit pVap is capped, f' = 1 - 0.5*C*qEvap/Ts can drop to <= 0)
     scalarField Ts;
 
     if (evaporationConsidered_)
     {
         // clamp the seed too, in case a previous step left Tsurf_ corrupted
-        Ts = min(max(max(Tsurf_.primitiveField(), Tcell), SMALL), 2*Tcrit);
+        Ts = min(max(max(Tsurf_.primitiveField(), Tcell), SMALL), Tcrit);
 
         for (label iter = 0; iter < 1; ++iter)
         {
@@ -386,7 +387,7 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
             // a still-pathological C*qLoc (or any other edge case) must
             // not be allowed to push Ts outside that range and crash the
             // sqrt() on the next sweep.
-            Ts = min(max(Ts, SMALL), 2*Tcrit);
+            Ts = min(max(Ts, SMALL), Tcrit);
         }
     }
     else

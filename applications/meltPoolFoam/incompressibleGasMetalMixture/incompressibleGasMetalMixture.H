@@ -182,6 +182,12 @@ public:
 	      return Tsurf_;
              }
 
+            //- Is the surface temperature correction enabled?
+            bool surfTempCorrection() const
+            {
+                return surfTempCorrection_;
+            }
+
             //- Return the metal density [kg/m^3]
             const volScalarField& rhoM() const
             {
