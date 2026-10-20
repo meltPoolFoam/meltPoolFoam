@@ -185,21 +185,10 @@ void Foam::incompressibleGasMetalMixture::updateRhoM()
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
-Foam::tmp<Foam::surfaceScalarField>  Foam::incompressibleGasMetalMixture::surfaceTensionForce()
+Foam::tmp<Foam::surfaceScalarField> Foam::incompressibleGasMetalMixture::surfaceTensionForce()
 {
-    if (evaporationConsidered_) {
-	const scalar dumpExpOrder = 2;
-	const scalar dumpInterval = 100;
-
-	const surfaceScalarField excedBoilTempf = fvc::interpolate(T(), "interpolate(T)") - thermo_.Tboiling();
-	const dimensionedScalar dumpTempInterval("dumpTempInterva", dimTemperature, dumpInterval);
-	const dimensionedScalar dumpConst = -dumpExpOrder/dumpTempInterval;
-
-	const surfaceScalarField boilMask =
-		    neg(excedBoilTempf) + pos0(excedBoilTempf)*exp(dumpConst*excedBoilTempf);
-	return boilMask*(surfForcesPtr_->surfaceTensionForce());
-	}
-
+    // sigma(T) is fully defined by the sigma Function1 in transportProperties
+    // (e.g. a clamped table); no additional temperature mask is applied
     return surfForcesPtr_->surfaceTensionForce();
 }
 
@@ -211,12 +200,12 @@ Foam::tmp<Foam::volVectorField> Foam::incompressibleGasMetalMixture::marangoniFo
 
     const volVectorField& gradAlphaM = gasMetalThermalProperties::gradAlphaM();
     const volVectorField& gradT = gasMetalThermalProperties::gradT();
-    const volScalarField boilMeltMask = neg(T() - thermo_.Tboiling())*pos(T() - thermo_.Tmelting());
 
     // This is an alternative formula:
     //  gradT = TPrimeEnthalpy()*fvc::grad(h_) + TPrimeMetalFraction()*gradAlphaM;
 
-    return boilMeltMask*dSigmaDT()*(gradT & I_nn)*mag(gradAlphaM);
+    // dSigmaDT() follows the sigma Function1: zero wherever sigma is constant
+    return dSigmaDT()*(gradT & I_nn)*mag(gradAlphaM);
 }
 
 
