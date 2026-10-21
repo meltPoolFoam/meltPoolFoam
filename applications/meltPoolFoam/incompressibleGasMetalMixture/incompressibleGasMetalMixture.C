@@ -104,8 +104,6 @@ Foam::incompressibleGasMetalMixture::incompressibleGasMetalMixture
 
     // Need for DDt in divPhi()
     T().oldTime();
-    // Need for the transient sub-cell layer in updateTsurf()
-    Tsurf_.oldTime();
     liquidFraction().oldTime();
     liquidFractionInMetal().oldTime();
 
@@ -270,7 +268,6 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
     }
 
     using constant::mathematical::twoPi;
-    using constant::mathematical::pi;
     using constant::physicoChemical::R;
 
     const fvMesh& mesh = phi_.mesh();
@@ -351,31 +348,6 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
         (isInterface + (1 - isInterface)*belowReliable)*d/max(kappaM, SMALL)
     );
 
-    // Transient sub-cell layer: the excess theta = Ts - T does not jump to its
-    // quasi-steady value C*(qLoc - qEvap) but relaxes towards it on the
-    // diffusion time of the layer d,
-    //     tau = pi*d^2/(4*a),  a = kappaM/(rhoM*CpM),
-    // the time a semi-infinite solid under constant flux q needs to reach
-    // q*d/kappa at the surface.  Backward Euler with beta = dt/tau,
-    //     theta = (theta0 + beta*C*(qLoc - qEvap(Ts)))/(1 + beta),
-    // leaves the Newton below unchanged with T -> Tbase and C -> Ceff;
-    // beta >> 1 recovers the quasi-steady balance.  theta0 comes from the
-    // old-time fields, so the update does not depend on how many times per
-    // step updateTsurf() is called.
-    const volScalarField CpMField
-    (
-        thermo_.Cp(T(), liquidFraction(), geometricUniformField<scalar>(0))
-    );
-    const scalarField rhoCpM(rhoM_.primitiveField()*CpMField.primitiveField());
-    const scalarField tau(pi*sqr(d)*rhoCpM/(4*max(kappaM, SMALL)));
-    const scalarField beta(mesh.time().deltaTValue()/max(tau, VSMALL));
-    const scalarField Ceff(C*beta/(1 + beta));
-    const scalarField theta0
-    (
-        Tsurf_.oldTime().primitiveField() - T().oldTime().primitiveField()
-    );
-    const scalarField Tbase(Tcell + theta0/(1 + beta));
-
     // Newton iterations on the whole field; Ts <= Tcrit and pos0 keep f' >= 1
     // (above Tcrit pVap is capped, f' = 1 - 0.5*C*qEvap/Ts can drop to <= 0)
     scalarField Ts;
@@ -385,7 +357,7 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
         // clamp the seed too, in case a previous step left Tsurf_ corrupted
         Ts = min(max(max(Tsurf_.primitiveField(), Tcell), SMALL), Tcrit);
 
-        for (label iter = 0; iter < 1; ++iter)
+        for (label iter = 0; iter < 3; ++iter)
         {
             const scalarField pVap
             (
@@ -394,10 +366,10 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
             const scalarField qEvap(qEvapCoeff*pVap/sqrt(Ts));
             const scalarField dqEvapdT
             (
-                qEvap*(pos(Tcrit - Ts)*MHvapByR/sqr(Ts) - 0.5/Ts)
+                qEvap*(pos0(Tcrit - Ts)*MHvapByR/sqr(Ts) - 0.5/Ts)
             );
 
-            Ts -= (Ts - Tbase - Ceff*(qLoc - qEvap))/(1 + Ceff*dqEvapdT);
+            Ts -= (Ts - Tcell - C*(qLoc - qEvap))/(1 + C*dqEvapdT);
 
             // Defensive clamp: sqrt()/exp() above require Ts > 0, and the
             // Newton convexity proof (notes.tex) only holds below ~2e4 K;
@@ -409,7 +381,7 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
     }
     else
     {
-        Ts = Tbase + Ceff*qLoc;    // the balance is linear without evaporation
+        Ts = Tcell + C*qLoc;    // the balance is linear without evaporation
     }
 
     // Apply in the laser-heated band only, excluding (almost) pure gas cells
