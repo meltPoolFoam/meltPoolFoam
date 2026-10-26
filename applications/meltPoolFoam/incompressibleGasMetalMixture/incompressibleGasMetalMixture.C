@@ -348,17 +348,31 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
         (isInterface + (1 - isInterface)*belowReliable)*d/max(kappaM, SMALL)
     );
 
+    // Apply in the laser-heated band only, excluding (almost) pure gas cells
+    const scalarField heated(pos(Q)*pos(alpha - alphaTol));
+
     // Newton iterations on the whole field; Ts <= Tcrit and pos0 keep f' >= 1
     // (above Tcrit pVap is capped, f' = 1 - 0.5*C*qEvap/Ts can drop to <= 0)
     scalarField Ts;
 
     if (evaporationConsidered_)
     {
-        // clamp the seed too, in case a previous step left Tsurf_ corrupted
-        Ts = min(max(max(Tsurf_.primitiveField(), Tcell), SMALL), Tcrit);
+        // f(Tcell + C*qLoc) = C*qEvap >= 0, so the root never exceeds Tupper;
+        // clamping to it keeps the convex f iterated from above the root
+        const scalarField Tupper(min(Tcell + C*qLoc, Tcrit));
 
-        for (label iter = 0; iter < 3; ++iter)
+        // clamp the seed too, in case a previous step left Tsurf_ corrupted
+        Ts = min(max(max(Tsurf_.primitiveField(), Tcell), SMALL), Tupper);
+
+        const label maxIter = 10;
+        const scalar tolT = 0.1;    // [K]
+        scalar maxDelta = GREAT;
+        label iter = 0;
+
+        for (; iter < maxIter && maxDelta > tolT; ++iter)
         {
+            const scalarField TsOld(Ts);
+
             const scalarField pVap
             (
                 p0*exp(MHvapByR*(1/Tboil - 1/min(Ts, Tcrit)))
@@ -376,16 +390,27 @@ void Foam::incompressibleGasMetalMixture::updateTsurf()
             // a still-pathological C*qLoc (or any other edge case) must
             // not be allowed to push Ts outside that range and crash the
             // sqrt() on the next sweep.
-            Ts = min(max(Ts, SMALL), Tcrit);
+            Ts = min(max(Ts, SMALL), Tupper);
+
+            // Measured after the clamp, so a root pinned at Tcrit converges
+            maxDelta = gMax(heated*mag(Ts - TsOld));
+        }
+
+        DebugInfo
+            << "Tsurf Newton: " << iter << " iterations, max |dTs| = "
+            << maxDelta << endl;
+
+        if (maxDelta > tolT)
+        {
+            WarningInFunction
+                << "Tsurf Newton not converged in " << iter
+                << " iterations, max |dTs| = " << maxDelta << " K" << endl;
         }
     }
     else
     {
         Ts = Tcell + C*qLoc;    // the balance is linear without evaporation
     }
-
-    // Apply in the laser-heated band only, excluding (almost) pure gas cells
-    const scalarField heated(pos(Q)*pos(alpha - alphaTol));
 
     Tsurf_.primitiveFieldRef() = heated*Ts + (1 - heated)*Tcell;
     Tsurf_.correctBoundaryConditions();
