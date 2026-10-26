@@ -200,6 +200,8 @@ int main(int argc, char *argv[])
             mixture.correctThermo(); // update liquid fraction
 
             laserHeatSource->correct();
+            // Tsurf above was reconstructed with the previous laser source
+            mixture.updateTsurf();
 
             // --- Enthalpy corrector loop
             label nCorrEnthalpy(readLabel(pimple.dict().lookup("nEnthalpyCorrectors")));

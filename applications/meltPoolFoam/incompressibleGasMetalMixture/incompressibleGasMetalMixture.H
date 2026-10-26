@@ -133,9 +133,6 @@ class incompressibleGasMetalMixture
         //- Update the metal density
         void updateRhoM();
 
-	//- Update surface temperature using laser source and conductivity
-	void updateTsurf();
-
         //- No copy construct
         incompressibleGasMetalMixture(const incompressibleGasMetalMixture&) = delete;
 
@@ -208,6 +205,9 @@ public:
 
             //- Correct enthalpy-dependent fields
             void correctThermo() override;
+
+            //- Update surface temperature using laser source and conductivity
+            void updateTsurf();
 };
 
 
