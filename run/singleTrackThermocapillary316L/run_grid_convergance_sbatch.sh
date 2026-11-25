@@ -1,21 +1,14 @@
 #!/bin/bash
 #
-# SBATCH Grid Convergence Study - Cunningham2019
+# SBATCH Grid Convergence Study
 # Submits each mesh size as a separate SLURM job with dependencies
 #
-# Usage: cd run/Cunningham2019 && ./run_grid_convergance_sbatch.sh [--beam 47.5]
+# Usage: cd run/singleTrackThermocapillary316L && \
+#        ./run_grid_convergance_sbatch.sh
 #
-# Mesh-size clones, gathered results and the final PDF all live inside
-#   run/Cunningham2019/_mesh_conv_results/
-# so they don't clutter run/ alongside unrelated cases.
-#
-# Beam variants:
-#   (default)        70 um beam, timeStop=2.0e-3, endTime=2.2e-3
-#                    -> case dirs <size>um/, results/, mesh_convergence_Cunningham2019.pdf
-#   --beam 47.5      47.5 um beam, timeStop=0.7e-3, endTime=0.8e-3
-#                    -> case dirs <size>um_47p5umBeam/,
-#                       results_47p5umBeam/,
-#                       mesh_convergence_Cunningham2019_47p5umBeam.pdf
+# All study artifacts (mesh-size clones, gathered results, analysis
+# output) live inside the case directory under _mesh_conv_results/ so
+# they don't clutter run/.
 #
 
 set -e
@@ -23,56 +16,18 @@ set -e
 # ============================================================
 # USER CONFIGURATION
 # ============================================================
-MESH_SIZES=(12.5 10 6.25 5)
-DELTAT_VALUES=(10.0e-8 10.0e-8 5.e-8 2.0e-8)
-MAXDELTAT_VALUES=(1.0e-7 1.0e-7 5.0e-8 4.0e-8)
+MESH_SIZES=(100 50 25 20 15 12.5 10)
+DELTAT_VALUES=(5.0e-7 5.0e-7 2.5e-7 2.0e-7 1.5e-7 1e-7 1e-7)
+MAXDELTAT_VALUES=(2e-6 2e-6 1.2e-6 1e-6 8e-7 5e-7 5e-7)
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SCRIPTS_DIR="${REPO_ROOT}/tools/paraview_scripts"
 OPENFOAM_MODULE="openfoam/v2406"
 PARAVIEW_MODULE="paraview/5.13.3-osmesa"
 
-# ---- Beam variant -------------------------------------------------
-# Empty BEAM_TAG = default (70 um) — no laser/controlDict patches.
-BEAM_TAG=""
-PATCH_BEAM=0
-BEAM_RADIUS=""
-BEAM_TIMESTOP=""
-BEAM_ENDTIME=""
-
-while [ $# -gt 0 ]; do
-    case "$1" in
-        --beam)
-            shift
-            beam_um="$1"
-            case "$beam_um" in
-                47.5)
-                    BEAM_TAG="_47p5umBeam"
-                    PATCH_BEAM=1
-                    BEAM_RADIUS="47.5e-6"
-                    BEAM_TIMESTOP="0.7e-3"
-                    BEAM_ENDTIME="0.8e-3"
-                    ;;
-                70|"")
-                    : # default — no patch
-                    ;;
-                *)
-                    echo "ERROR: unsupported --beam value: $beam_um" >&2
-                    exit 1
-                    ;;
-            esac
-            ;;
-        *)
-            echo "ERROR: unknown argument: $1" >&2
-            exit 1
-            ;;
-    esac
-    shift
-done
-
 # Resolve paths from the script's own location so it works no matter
 # where the user invokes it from.
-CASE_DIR="$(cd "$(dirname "$0")" && pwd)"   # .../run/Cunningham2019
+CASE_DIR="$(cd "$(dirname "$0")" && pwd)"   # .../run/singleTrackThermocapillary316L
 WORK_DIR="${CASE_DIR}/_mesh_conv_results"     # all study artifacts live here
 
 if [ -d "$WORK_DIR" ]; then
@@ -80,16 +35,16 @@ if [ -d "$WORK_DIR" ]; then
     exit 1
 fi
 
-mkdir -p "$WORK_DIR"
-cd "$WORK_DIR"
-
 # Items copied from the case template into each <size>um/ clone.
 CASE_TEMPLATE_ITEMS=(0 Allclean Allrun constant system)
+
+mkdir -p "$WORK_DIR"
+cd "$WORK_DIR"
 
 get_nprocs() {
     local mesh_um=$1
     local need_64
-    need_64=$(echo "$mesh_um < 6.25" | bc -l)
+    need_64=$(echo "$mesh_um <= 12.5" | bc -l)
     if [ "$need_64" -eq 1 ]; then
         echo 64
     else
@@ -109,7 +64,7 @@ get_decomp_n() {
 get_nodes_and_tasks() {
     local nprocs=$1
     if [ "$nprocs" -eq 64 ]; then
-        echo "1 64"  # 2 nodes, 32 tasks per node
+        echo "2 32"  # 2 nodes, 32 tasks per node
     else
         echo "1 32"  # 1 node, 32 tasks per node
     fi
@@ -124,7 +79,7 @@ for idx in "${!MESH_SIZES[@]}"; do
     mesh_um="${MESH_SIZES[$idx]}"
     deltaT_value="${DELTAT_VALUES[$idx]}"
     maxDeltaT_value="${MAXDELTAT_VALUES[$idx]}"
-    case_dir="${mesh_um}um${BEAM_TAG}"
+    case_dir="${mesh_um}um"
     nprocs=$(get_nprocs "$mesh_um")
     decomp_n=$(get_decomp_n "$nprocs")
 
@@ -135,8 +90,8 @@ for idx in "${!MESH_SIZES[@]}"; do
         done
     fi
 
-    d_fine_value="${mesh_um}"
-    sed -i "s/^d_fine[[:space:]]\+.*$/d_fine ${d_fine_value};/" "${case_dir}/system/blockMeshDict"
+    d_h_value="${mesh_um}e-3"
+    sed -i "s/^d_h[[:space:]]\+.*$/d_h ${d_h_value};/" "${case_dir}/system/blockMeshDict"
     sed -i "s/^numberOfSubdomains[[:space:]]\+.*$/numberOfSubdomains ${nprocs};/" \
         "${case_dir}/system/decomposeParDict"
     sed -i "s/n[[:space:]]\+(.*)/n               ${decomp_n};/" \
@@ -147,19 +102,7 @@ for idx in "${!MESH_SIZES[@]}"; do
     sed -i -E "s|^maxDeltaT[[:space:]]+[^;]+;|maxDeltaT       ${maxDeltaT_value};|" \
         "${case_dir}/system/controlDict"
 
-    if [ "$PATCH_BEAM" -eq 1 ]; then
-        # constant/laserProperties: radius and timeStop
-        sed -i -E "s|^radius[[:space:]]+[^/;]+;|radius          ${BEAM_RADIUS};|" \
-            "${case_dir}/constant/laserProperties"
-        sed -i -E "s|^timeStop[[:space:]]+[^/;]+;|timeStop        ${BEAM_TIMESTOP};|" \
-            "${case_dir}/constant/laserProperties"
-        # system/controlDict: endTime
-        sed -i -E "s|^endTime[[:space:]]+[^;]+;|endTime         ${BEAM_ENDTIME};|" \
-            "${case_dir}/system/controlDict"
-        echo "  Setup: ${case_dir} | d_fine=${d_fine_value} | dt=${deltaT_value} maxdt=${maxDeltaT_value} | nprocs=${nprocs} | decomp=${decomp_n} | radius=${BEAM_RADIUS} timeStop=${BEAM_TIMESTOP} endTime=${BEAM_ENDTIME}"
-    else
-        echo "  Setup: ${case_dir} | d_fine=${d_fine_value} | dt=${deltaT_value} maxdt=${maxDeltaT_value} | nprocs=${nprocs} | decomp=${decomp_n}"
-    fi
+    echo "  Setup: ${case_dir} | d_h=${d_h_value} | dt=${deltaT_value} maxdt=${maxDeltaT_value} | nprocs=${nprocs} | decomp=${decomp_n}"
 done
 
 # ============================================================
@@ -172,17 +115,17 @@ SIM_JOB_IDS=()
 PP_JOB_IDS=()
 
 for mesh_um in "${MESH_SIZES[@]}"; do
-    case_dir="${mesh_um}um${BEAM_TAG}"
+    case_dir="${mesh_um}um"
     nprocs=$(get_nprocs "$mesh_um")
     read -r nodes ntasks_per_node <<< "$(get_nodes_and_tasks "$nprocs")"
 
-    JOB_NAME="Cun_gc_${mesh_um}um${BEAM_TAG}"
+    JOB_NAME="SM_gc_${mesh_um}um"
 
     # Create the SLURM simulation script
     cat > "${case_dir}/slurm_run.sh" << EOFSLURM
 #!/bin/bash
 #SBATCH --job-name=${JOB_NAME}
-#SBATCH --partition=amd
+#SBATCH --partition=amd,intel
 #SBATCH --nodes=${nodes}
 #SBATCH --ntasks-per-node=${ntasks_per_node}
 #SBATCH --time=48:00:00
@@ -213,8 +156,8 @@ EOFSLURM
     # Create the SLURM post-processing script (depends on simulation)
     cat > "${case_dir}/slurm_postprocess.sh" << EOFPP
 #!/bin/bash
-#SBATCH --job-name=Cun_pp_${mesh_um}um${BEAM_TAG}
-#SBATCH --partition=amd
+#SBATCH --job-name=SM_pp_${mesh_um}um
+#SBATCH --partition=amd,intel
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --time=04:00:00
@@ -238,13 +181,17 @@ if ! command -v pvbatch >/dev/null 2>&1; then
     exit 1
 fi
 
-# --- Run Cunningham post-processing scripts ---------------------------------
-pvbatch ${SCRIPTS_DIR}/melt_pool_surface_depression_at_each_time_step.py -r \
-    > log.pvbatch_depression 2>&1
+# Melt pool Umax
+pvbatch ${SCRIPTS_DIR}/melt_pool_Umax_at_each_time_step.py \
+    > log.pvbatch_Umax 2>&1
+
+# Melt pool height
+pvbatch ${SCRIPTS_DIR}/melt_pool_height_at_each_time_step.py -r \
+    > log.pvbatch_height 2>&1
+
+# Melt pool depth
 pvbatch ${SCRIPTS_DIR}/melt_pool_depth_at_each_time_step.py -d \
     > log.pvbatch_depth 2>&1
-pvbatch ${SCRIPTS_DIR}/melt_pool_width_at_each_time_step.py -d \
-    > log.pvbatch_width 2>&1
 
 echo "Post-processing complete: ${case_dir}"
 date
@@ -263,11 +210,10 @@ done
 # ============================================================
 ALL_PP_IDS=$(IFS=:; echo "${PP_JOB_IDS[*]}")
 
-ANALYZE_SLURM="slurm_analyze${BEAM_TAG}.sh"
-cat > "${ANALYZE_SLURM}" << EOFANALYZE
+cat > slurm_analyze.sh << EOFANALYZE
 #!/bin/bash
-#SBATCH --job-name=Cun_gc_analyze${BEAM_TAG}
-#SBATCH --partition=amd
+#SBATCH --job-name=SM_gc_analyze
+#SBATCH --partition=amd,intel
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --time=00:30:00
@@ -279,23 +225,9 @@ cd "${WORK_DIR}"
 echo "Running mesh convergence analysis..."
 date
 
-# Gather per-mesh CSVs into a flat results${BEAM_TAG}/ directory
-# with the mesh size as filename prefix, so the plotting script
-# can pick them up uniformly.
-RESULTS_DIR="${WORK_DIR}/results${BEAM_TAG}"
-mkdir -p "\${RESULTS_DIR}"
-for mesh_um in ${MESH_SIZES[*]}; do
-    case_dir="\${mesh_um}um${BEAM_TAG}"
-    for csv in "\${case_dir}"/*_data.csv; do
-        [ -f "\$csv" ] || continue
-        base="\$(basename "\$csv")"
-        cp "\$csv" "\${RESULTS_DIR}/\${mesh_um}um_\${base}"
-    done
-done
-
 module load python
-RESULTS_DIR="\${RESULTS_DIR}" \\
-OUTPUT_PLOT="${WORK_DIR}/mesh_convergence_Cunningham2019${BEAM_TAG}.pdf" \\
+ROOT_DIR="${WORK_DIR}" \
+OUTPUT_FILE="${WORK_DIR}/mesh_convergence_results.csv" \
     python3 ${CASE_DIR}/mesh_convergance_analysis.py
 
 echo "Analysis complete."
@@ -304,7 +236,7 @@ EOFANALYZE
 
 # Build dependency string for all post-processing jobs
 ANALYZE_JOB_ID=$(sbatch --dependency=afterok:${ALL_PP_IDS} \
-    "${ANALYZE_SLURM}" | awk '{print $4}')
+    slurm_analyze.sh | awk '{print $4}')
 echo ""
 echo "Submitted analysis job: Job ID ${ANALYZE_JOB_ID}"
 
@@ -318,3 +250,4 @@ echo "Post-processing Job IDs: ${PP_JOB_IDS[*]}"
 echo "Analysis Job ID: ${ANALYZE_JOB_ID}"
 echo ""
 echo "Monitor with: squeue -u \$USER"
+

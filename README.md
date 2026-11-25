@@ -36,14 +36,15 @@ To build solver run
 | `Stefan1D` | 1D Stefan phase-change problem [[Panov et al., 2025]](https://doi.org/10.1063/5.0292764)|
 | `horizontalSolidification2D` | 2D horizontal solidification shrinkage [[Panov et al., 2025]](https://doi.org/10.1063/5.0292764)|
 | `verticalSolidification2D` | 2D vertical solidification shrinkage [[Panov et al., 2025]](https://doi.org/10.1063/5.0292764)|
-| `singleTrackPrinting` | 3D laser scan over a powder bed with adaptive moving frame and mesh refinement |
-| `singleTrackMeltingReferenceFrame` | 3D laser scan in the thermo-capillary regime, moving reference frame |
-| `Cunningham2019` | 3D keyhole melt-pool reference case  [[Cunningham et al., 2019]](https://www.science.org/doi/10.1126/science.aav4687)|
+| `singleTrackPowderBed316LTutorial` | 3D laser scan over a powder bed with adaptive moving frame and mesh refinement |
+| `singleTrackThermocapillary316L` | 3D laser scan in the thermo-capillary regime, moving reference frame |
+| `singleTrackIN718AMBench2025` | Single-track melting of IN718 on a bare plate for AM-Bench 2025 |
+| `stationaryKeyholeTi64Cunningham2019` | 3D keyhole melt-pool reference case  [[Cunningham et al., 2019]](https://www.science.org/doi/10.1126/science.aav4687)|
 
 Each case has its own `Allrun` / `Allclean`. To run one:
 
 ```bash
-cd run/singleTrackPrinting
+cd run/singleTrackPowderBed316LTutorial
 ./Allrun -parallel
 ```
 
