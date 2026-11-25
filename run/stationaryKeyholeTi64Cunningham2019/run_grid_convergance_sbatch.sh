@@ -3,10 +3,10 @@
 # SBATCH Grid Convergence Study - Cunningham2019
 # Submits each mesh size as a separate SLURM job with dependencies
 #
-# Usage: cd run/Cunningham2019 && ./run_grid_convergance_sbatch.sh [--beam 47.5]
+# Usage: cd run/stationaryKeyholeTi64Cunningham2019 && ./run_grid_convergance_sbatch.sh [--beam 47.5]
 #
 # Mesh-size clones, gathered results and the final PDF all live inside
-#   run/Cunningham2019/_mesh_conv_results/
+#   run/stationaryKeyholeTi64Cunningham2019/_mesh_conv_results/
 # so they don't clutter run/ alongside unrelated cases.
 #
 # Beam variants:
@@ -72,7 +72,7 @@ done
 
 # Resolve paths from the script's own location so it works no matter
 # where the user invokes it from.
-CASE_DIR="$(cd "$(dirname "$0")" && pwd)"   # .../run/Cunningham2019
+CASE_DIR="$(cd "$(dirname "$0")" && pwd)"   # .../run/stationaryKeyholeTi64Cunningham2019
 WORK_DIR="${CASE_DIR}/_mesh_conv_results"     # all study artifacts live here
 
 if [ -d "$WORK_DIR" ]; then

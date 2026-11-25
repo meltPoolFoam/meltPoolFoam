@@ -15,6 +15,10 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+// Sources
+// Postovalov et al. (2003), Theory of transport in liquid metals: Calculation of dynamic viscosity.
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+
 phases (metal gas);
 
 metal
@@ -24,16 +28,17 @@ metal
     transportModel  trueArrheniusNewtonian;
     trueArrhenius<Newtonian>Coeffs
     {
-        alpha       3221;
+        alpha       3221;               // Postovalov
         Talpha      1903;
     };
-    nu   9.1e-7; //Russian work
-    rho             3800;       // Mills Ti64 at 1650
+    nu   9.1e-7;                        // Postovalov
+    rho             3800;               // Mills
 
     quasiIncompressible false;
     momentumRedistribution false;
+    surfTempCorrection     true;
 
-    rhoSolid        3800;
+    rhoSolid        3800;               // Mills
     betaLiquid         0;
 
     tauCorr         1e10;
@@ -50,11 +55,14 @@ gas
 sigma
 {
     type            temperatureDependent;
-    sigma           polynomial
+    T               T;
+    // 1.5 - 1e-4*T between Tmelting + 100 K and Tboiling, held constant outside
+    sigma           table
     (
-        (1.5                         0)
-        (-1.e-4                      1)
-   );
+        (2003   1.2997)     // Tmelting + 100 K
+        (3560   1.1440)     // Tboiling
+    );
+    outOfBounds     clamp;
 }
 
   surfaceTensionForceModel fitParaboloid;

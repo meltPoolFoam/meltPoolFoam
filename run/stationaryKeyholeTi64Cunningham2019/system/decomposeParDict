@@ -9,28 +9,35 @@ FoamFile
 {
     version     2.0;
     format      ascii;
-    class       volScalarField;
-    location    "0";
-    object      T;
+    class       dictionary;
+    location    "system";
+    object      decomposeParDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-dimensions      [0 0 0 1 0 0 0];
+numberOfSubdomains 32;
 
-internalField   uniform 300;
+method          simple;
 
-boundaryField
+simpleCoeffs
 {
-    "top|bottom|leftRight"
-    {
-        type            inletOutlet;
-        inletValue      $internalField;
-    }
-
-    frontBack
-    {
-        type            zeroGradient;
-    }
+    n               (4 4 2);
 }
+
+hierarchicalCoeffs
+{
+    n               (1 1 1);
+    order           xyz;
+}
+
+manualCoeffs
+{
+    dataFile        "";
+}
+
+distributed     no;
+
+roots           ( );
+
 
 // ************************************************************************* //
