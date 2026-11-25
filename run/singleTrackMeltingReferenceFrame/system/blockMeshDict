@@ -37,7 +37,7 @@ vertices
 );
 
 // Refinment settings
-d_h 50e-3;
+d_h 12.5e-3;
 
 // X axis four zones in increae of X
 d_h_x $d_h;

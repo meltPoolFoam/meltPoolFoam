@@ -31,7 +31,7 @@ solvers
         writeSurfCells  false;
         writeIsoFaces   false;
 
-        nAlphaSmoothCurvature 3;
+ //      nAlphaSmoothCurvature 3;
         nAlphaSubCycles 1;
         cAlpha          1;      // NB: cAlpha is not used by isoAdvector but must be present
     }

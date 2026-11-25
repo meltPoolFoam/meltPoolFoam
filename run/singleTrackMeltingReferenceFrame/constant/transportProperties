@@ -15,6 +15,11 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+// Sources
+// Kim (1975), Thermophysical Properties of Stainless Steels.
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+// Panov et al. (2026), A data assimilation framework for modeling melt-pool dynamics in laser melting of steels with varying sulfur content.
+
 phases (metal gas);
 
 metal
@@ -23,18 +28,18 @@ metal
     transportModel  trueArrheniusNewtonian;
     trueArrhenius<Newtonian>Coeffs
     {
-        alpha       5490;
+        alpha       5490;               // Kim
         Talpha      1700;
     };
-    nu              8.56e-07;   // Kim: nu = 8.56e-07, mu = 6.42e-3
-    rho             6979;       // Kim: at T = 1700
+    nu              8.56e-07;           // Kim
+    rho             6979;               // Mills
 
     quasiIncompressible true;
     momentumRedistribution false;
     evaporationConsidered  false;	
 
-    rhoSolid        7256;
-    betaLiquid      -1.1e-4;
+    rhoSolid        7256;               // Mills
+    betaLiquid      -1.1e-4;            // Mills
     tauCorr             1e-5;
 }
 
@@ -49,7 +54,7 @@ gas
 sigma
 {
     type            temperatureDependent;
-    sigma           polynomial
+    sigma           polynomial      // Panov
     (
 	(0.56  				   0)
         (6.25e-05                          1)

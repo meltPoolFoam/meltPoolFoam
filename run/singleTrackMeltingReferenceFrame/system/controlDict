@@ -25,7 +25,7 @@ stopAt          endTime;
 
 endTime         0.08;
 
-deltaT          1.0e-7;
+deltaT          1e-7;
 
 writeControl    adjustableRunTime;  // use timeStep for debug
 
@@ -51,7 +51,7 @@ maxCo           0.08;
 maxAlphaCo      0.08;
 maxDeltaTemp    1050;
 
-maxDeltaT       1.0e-6;
+maxDeltaT       1e-6;
 
 writeAllFields no;
 
