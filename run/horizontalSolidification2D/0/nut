@@ -34,14 +34,12 @@ boundaryField
 
     left
     {
-        type            zeroGradient;
-        value           $internalField;
+        type            cyclic;
     }
 
     right
     {
-        type            zeroGradient;
-        value           $internalField;
+        type            cyclic;
     }
 
     defaultFaces

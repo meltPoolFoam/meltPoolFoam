@@ -24,6 +24,7 @@ metal
     rho             2475;
 
     quasiIncompressible true;
+    evaporationConsidered false;
 
     rhoSolid        2700;
     betaLiquid 	    -1.414e-04;;			
