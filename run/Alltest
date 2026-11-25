@@ -21,6 +21,7 @@ CASES=(
     horizontalSolidification2D
     verticalSolidification2D
     singleTrackPrinting
+    singleTrackPrintingAmBench
     singleTrackMeltingReferenceFrame
     Cunningham2019
 )
