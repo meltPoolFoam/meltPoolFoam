@@ -15,35 +15,33 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Sources:
-// SS316L -- C. S. Kim. Thermophysical properties of stainless steels. Tech. rep. Argonne National Lab., Ill.(USA), 1975.
-// SS316L -- P. Pichler et al. Measurements of thermophysical properties of solid and liquid NIST SRM 316L stainless steel.
-//      Journal of Material Science 55, 4081--4093 (2020).
-// SS316L -- K. C. Mills, Recommended Values of Thermophysical Properties for Selected Commercial Alloys, 2002
+// Sources
+// Kim (1975), Thermophysical Properties of Stainless Steels.
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+// Pichler et al. (2020), Measurements of thermophysical properties of solid and liquid NIST SRM 316L stainless steel.
 
 metal
 {
     molWeight       55.95; // for 0.691Fe + 0.183Cr + 0.114Ni + 0.012Mo
 
-    Tmelting        1700; // Kim: 1700; Pichler: solidus=1675, liquidus=1708
+    Tmelting        1700;               // Kim
     Tboiling        3090; // Kim
     Tcritical       4500; // maximum temperature in Clausius-Clapeyron equation
 
-    Hfusion         2.9e5; // Pichler
-    Hvapour         7.41e6;
+    Hfusion         2.9e5;              // Pichler
+    Hvapour         7.41e6;             // Kim
 
 
-    // From Mills, 2002
     solid
     {
-        kappaCoeffs (10.865 1.4e-2);
-        CpCoeffs    (459.0 0.1328);
+        kappaCoeffs (10.865 1.4e-2);    // Mills
+        CpCoeffs    (459.0 0.1328);     // Kim
 }
 
     liquid
     {
-        kappaCoeffs (5.54 1.31e-2);
-        CpCoeffs    (769.9 0);
+        kappaCoeffs (5.54 1.31e-2);     // Mills
+        CpCoeffs    (769.9 0);          // Kim
     }
 }
 
