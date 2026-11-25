@@ -15,43 +15,41 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Sources:
-// SS316L -- C. S. Kim. Thermophysical properties of stainless steels. Tech. rep. Argonne National Lab., Ill.(USA), 1975.
-// SS316L -- P. Pichler et al. Measurements of thermophysical properties of solid and liquid NIST SRM 316L stainless steel.
-//      Journal of Material Science 55, 4081--4093 (2020).
-// SS316L -- K. C. Mills, Recommended Values of Thermophysical Properties for Selected Commercial Alloys, 2002
+// Sources
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+// Cao and Yuan (2019), Materials 12, 2272. doi:10.3390/ma12142272.
+// Coen et al. (2022), Methodology and experimental validation of analytical melt pool models for laser powder bed fusion.
 
 metal
 {
-    molWeight       40; // for 0.691Fe + 0.183Cr + 0.114Ni + 0.012Mo
+    molWeight       40;
 
-    Tmelting        1571; // Kim: 1700; Pichler: solidus=1675, liquidus=1708
-    Tboiling        3090; // Kim
-    Tcritical       4500; // maximum temperature in Clausius-Clapeyron equation
+    Tmelting        1571;               // Mills
+    Tboiling        3070;               // Coen
+    Tcritical       5000; // maximum temperature in Clausius-Clapeyron equation
 
-    Hfusion         2.1e5; // Pichler
-    Hvapour         7.34e6;
+    Hfusion         2.1e5;              // Mills
+    Hvapour         7.34e6;             // Cao and Yuan
 
 
-    // From Mills, 2002
     solid
     {
-        kappaCoeffs (5.9 1.65e-2);
-        CpCoeffs    (286 0.337);
+        kappaCoeffs (4.77 1.75e-2);     // Mills
+        CpCoeffs    (386 0.19);         // Mills
 }
 
     liquid
     {
-        kappaCoeffs (4.9 1.36e-2);
-        CpCoeffs    (778 0);
+        kappaCoeffs (29.6 0);           // Mills
+        CpCoeffs    (720 0);            // Mills
     }
 }
 
 gas
 {
     molWeight       39.95; // for Argon
-    kappaCoeffs     (2.1527e-2 2.67e-5);
-    CpCoeffs        (520 0); // = 2.5*R/M;
+    kappaCoeffs     (0.1 0);
+    CpCoeffs        (720 0); // = 2.5*R/M;
 }
 
 sigmoid         erf; // tanh or cut

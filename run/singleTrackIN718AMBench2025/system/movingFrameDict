@@ -10,34 +10,24 @@ FoamFile
     version     2.0;
     format      ascii;
     class       dictionary;
-    location    "system";
-    object      decomposeParDict;
+    object      movingFrameDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-numberOfSubdomains 32;
+type    given; // none, given, adaptive
 
-method          simple;
-
-simpleCoeffs
+givenFrame
 {
-    n               (8 2 2);
+    Urel
+    {
+        type coded;
+        name exponentialRelaxation;
+
+        code
+        #{
+            return 0.96*vector(1, 0, 0);
+        #};
+    }
 }
 
-hierarchicalCoeffs
-{
-    n               (1 1 1);
-    order           xyz;
-}
-
-manualCoeffs
-{
-    dataFile        "";
-}
-
-distributed     no;
-
-roots           ( );
-
-
-// ************************************************************************* //
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

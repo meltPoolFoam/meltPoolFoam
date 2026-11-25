@@ -16,11 +16,11 @@ FoamFile
 
 scale 1.e-3; //1e-3
 
-xmin -.25;
-xmax 2.25; //3;
+xmin -2.;
+xmax 0.5; //3; 2.5 mm x 40 = 100 base cells (6.25 um after 2 refinements)
 ymin -.5;
 ymax .5;
-zmin -.5;
+zmin -.5; // 0.7 mm x 40 = 28 base cells
 zmax 0.2;
 cells 40;
 

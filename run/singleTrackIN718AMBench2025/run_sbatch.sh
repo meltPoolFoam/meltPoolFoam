@@ -1,8 +1,8 @@
 #!/bin/bash
 #
-# SLURM run script — singleTrackPrinting
+# SLURM run script — singleTrackIN718AMBench2025
 #
-# Usage: cd run/singleTrackPrinting && ./run_sbatch.sh
+# Usage: cd run/singleTrackIN718AMBench2025 && ./run_sbatch.sh
 #
 
 set -e
@@ -33,7 +33,7 @@ fi
 
 cat > "${CASE_DIR}/slurm_run.sh" << EOFSLURM
 #!/bin/bash
-#SBATCH --job-name=singleTrackPrinting
+#SBATCH --job-name=singleTrackIN718AMBench2025
 #SBATCH --partition=amd,intel
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=${NPROCS}
@@ -46,7 +46,7 @@ module load ${OPENFOAM_MODULE}
 
 cd "${CASE_DIR}"
 
-echo "Starting singleTrackPrinting (nprocs=${NPROCS})"
+echo "Starting singleTrackIN718AMBench2025 (nprocs=${NPROCS})"
 date
 
 ./Allrun -parallel
@@ -56,5 +56,5 @@ date
 EOFSLURM
 
 JOB_ID=$(sbatch "${CASE_DIR}/slurm_run.sh" | awk '{print $4}')
-echo "Submitted singleTrackPrinting: Job ID ${JOB_ID}"
+echo "Submitted singleTrackIN718AMBench2025: Job ID ${JOB_ID}"
 echo "Monitor with: squeue -u \$USER"

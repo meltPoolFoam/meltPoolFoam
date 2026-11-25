@@ -23,7 +23,7 @@ actions
         type    cellSet;
         action  new;
         source boxToCell;
-	box (-250e-6 -200e-6 -300e-6) (2250e-6 200e-6 200e-6);
+	box (-1800e-6 -200e-6 -300e-6) (250e-6 200e-6 200e-6);
     }
 
     {
@@ -31,7 +31,7 @@ actions
         type    cellSet;
         action  new;
         source boxToCell;
-	box (-250e-6 -100e-6 -150e-6) (2250e-6 100e-6 100e-6);
+	box (-1600e-6 -100e-6 -210e-6) (500e-6 100e-6 100e-6);
 
 
     }
