@@ -21,7 +21,7 @@ method          simple;
 
 simpleCoeffs
 {
-    n               (8 2 2);
+    n               (4 4 2);
 }
 
 hierarchicalCoeffs

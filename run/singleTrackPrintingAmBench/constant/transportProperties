@@ -15,6 +15,10 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+// Sources
+// Andon et al. (1999), Viscosities of Liquid Metals and Commercial Alloys, NPL Report CMMT(A) 167.
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+
 phases (metal gas);
 
 metal
@@ -23,16 +27,17 @@ metal
     transportModel  trueArrheniusNewtonian;
     trueArrhenius<Newtonian>Coeffs
     {
-        alpha       5765;
+        alpha       5765;               // Andon
         Talpha      1571;
     };
-    nu              1.1e-06;   // Kim: nu = 8.56e-07, mu = 6.42e-3
-    rho             7433;       // Kim: at T = 1700
+    nu              1.1e-06;            // Andon
+    rho             7433;               // Mills
 
     quasiIncompressible false;
     momentumRedistribution false;
+    surfTempCorrection     true;
 
-    rhoSolid        7433;
+    rhoSolid        7433;               // Mills
     betaLiquid      0;
     tauCorr             1e12;
 }
@@ -48,12 +53,14 @@ gas
 sigma
 {
     type            temperatureDependent;
-    sigma           polynomial
+    T               T;
+    // 1.8 - 1e-4*T between Tmelting + 100 K and Tboiling, held constant outside
+    sigma           table
     (
-        (1.5                            0)
-        (12.5e-05                           1)
-        (0.0                                2)
-   );
+        (1671   1.6329)     // Tmelting + 100 K
+        (3070   1.4930)     // Tboiling
+    );
+    outOfBounds     clamp;
 }
 
 

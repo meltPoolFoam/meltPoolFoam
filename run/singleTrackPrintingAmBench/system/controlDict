@@ -23,7 +23,7 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         2.1e-3;
+endTime         2.0e-3;
 
 deltaT          1e-7;
 
@@ -47,13 +47,13 @@ runTimeModifiable yes;
 
 adjustTimeStep  yes;
 
-maxCo           0.5;
-maxAlphaCo      0.4;
-maxDeltaTemp    1000;
+maxCo           0.25;
+maxAlphaCo      0.2;
+maxDeltaTemp    500;
 
 maxDeltaT       2e-7;
 
-writeAllFields  no;
+writeAllFields  yes;
 
 DebugSwitches
 {

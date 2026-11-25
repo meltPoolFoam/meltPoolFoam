@@ -29,7 +29,7 @@ gasLayer 1.25e-4;
 angleDeg 5.0;
 angleRad #eval "$angleDeg*3.14/180.";
 
-radius          36.0e-6;
+radius          41.4e-6; // Calibrated from 36 um.
 velocity        ( 0.96 0 0 );
 coordStart      ( 0 
 		  #eval "-tan($angleRad)*$gasLayer"
@@ -63,17 +63,17 @@ source
 
     rayTracingModel
     {
-        nRays           1000;
+        nRays           5000;
         RcutByR         1.4;
         writeOBJ        true;
         useSubCellData  true;
 
         scattering
         {
-            threshold   1e-5; // do not scatter if the particle energy contribution is lower
+            threshold   1e-6; // do not scatter if the particle energy contribution is lower
             type        Fresnel;
-            n           4.16; // refractive index
-            k           4.92; // absorptive index
+            n           2.91; // refractive index
+            k           5.24; // absorptive index
         }
     }
 }
