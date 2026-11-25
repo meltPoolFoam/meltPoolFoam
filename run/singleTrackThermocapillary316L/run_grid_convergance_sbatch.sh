@@ -3,7 +3,7 @@
 # SBATCH Grid Convergence Study
 # Submits each mesh size as a separate SLURM job with dependencies
 #
-# Usage: cd run/singleTrackMeltingReferenceFrame && \
+# Usage: cd run/singleTrackThermocapillary316L && \
 #        ./run_grid_convergance_sbatch.sh
 #
 # All study artifacts (mesh-size clones, gathered results, analysis
@@ -27,7 +27,7 @@ PARAVIEW_MODULE="paraview/5.13.3-osmesa"
 
 # Resolve paths from the script's own location so it works no matter
 # where the user invokes it from.
-CASE_DIR="$(cd "$(dirname "$0")" && pwd)"   # .../run/singleTrackMeltingReferenceFrame
+CASE_DIR="$(cd "$(dirname "$0")" && pwd)"   # .../run/singleTrackThermocapillary316L
 WORK_DIR="${CASE_DIR}/_mesh_conv_results"     # all study artifacts live here
 
 if [ -d "$WORK_DIR" ]; then
