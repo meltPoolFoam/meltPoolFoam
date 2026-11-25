@@ -13,7 +13,7 @@ set -e
 # USER CONFIGURATION
 # ============================================================
 MESH_SIZES=(12.5 6.25 5)
-BASE_CASE="Cunningham2019"
+BASE_CASE="stationaryKeyholeTi64Cunningham2019"
 PVBATCH="$HOME/paraview/ParaView-5.11.2-MPI-Linux-Python3.9-x86_64/bin/pvbatch"
 SCRIPTS_DIR="$HOME/scripts/paraview_scripts"
 WORK_DIR="$(pwd)"

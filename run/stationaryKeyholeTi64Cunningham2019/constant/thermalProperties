@@ -15,40 +15,42 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Sources:
-// Zenz C, Buttazzoni M, Florian T, Crespo Armijos KE, Gómez Vázquez R, Liedl G, et al. A compressible multiphase mass-of-fluid model for the simulation of \
-// laser-based manufacturing processes. Comput Fluids. 2024
-// Yang Z, Bauereiß A, Markl M, Körner C. Modeling laser beam absorption of metal alloys at high temperatures for selective laser melting. Adv Energy Mater 2021
+// Sources
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+// Boivineau et al. (2006), Thermophysical properties of solid and liquid Ti-6Al-4V (TA6V) alloy.
+// Yang et al. (2021), Modeling laser beam absorption of metal alloys at high temperatures for selective laser melting.
+// Royal Society of Chemistry (RSC), Titanium, Periodic Table (periodic-table.rsc.org/element/22/titanium).
+// Lide and Haynes (2010), CRC Handbook of Chemistry and Physics, 90th ed., p. 4-38.
 
 metal
 {
     molWeight       46.77; // for Ti 47.86
 
-    Tmelting        1903; // (T_l + T_s)/2 // 1923; Mills
-    Tboiling        3560; // 3558; // Brangers, Brook pure Ti
-    Tcritical       4500; // maximum temperature in Clausius-Clapeyron equation
+    Tmelting        1903;               // Yang (midpoint of solidus and liquidus)
+    Tboiling        3560;               // RSC, CRC (elemental titanium)
+    Tcritical       5000; // maximum temperature in Clausius-Clapeyron equation
 
-    Hfusion         2.90e5; // 2.86e5; // Mills Ti64
-    Hvapour         9.82e6; //
+    Hfusion         2.90e5;             // Boivineau
+    Hvapour         9.82e6;             // Yang
 
 
     solid
     {
-        kappaCoeffs (-0.249 1.44e-2);   // (2.1 1.44e-2);   // Mills Ti64
-        CpCoeffs    (560 9.3e-2);     // Mills Ti64 with phase transform
+        kappaCoeffs (2.1 1.44e-2);      // Mills
+        CpCoeffs    (560 9.3e-2);       // Mills
     }
 
     liquid
     {
-        kappaCoeffs (-5.24 1.77e-2);     // (-6.6 1.83e-2);     // Boivineau
-        CpCoeffs    (1126 0);            // (830 0);            // Mills Ti64
+        kappaCoeffs (-5.24 1.77e-2);    // Boivineau
+        CpCoeffs    (1126 0);           // Boivineau
     }
 }
 
 gas
 {
     molWeight       39.95; // for Argon
-    kappaCoeffs     (2.1527e-2 2.67e-5);
+    kappaCoeffs     (0.1 0);
     CpCoeffs        (1126 0);
 }
 

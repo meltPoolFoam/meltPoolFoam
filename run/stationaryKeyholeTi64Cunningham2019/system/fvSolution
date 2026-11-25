@@ -41,9 +41,9 @@ solvers
         solver          GAMG;
         smoother        DIC;
         cacheAgglomeration no;
-        tolerance       1e-7;
+        tolerance       1e-10;
         relTol          0.001;
-	    maxIter       100;
+	maxIter       	100;
     }
 
     p_rghFinal
@@ -64,8 +64,8 @@ solvers
             cacheAgglomeration no;
         }
 
-        tolerance       1e-10;   // NB: should be quite small for some rare events
-        relTol          1e-2;
+        tolerance       1e-12;   // NB: should be quite small for some rare events
+        relTol          1e-3;
         maxIter         20;
     }
 

@@ -25,14 +25,14 @@ power_
     scale       1;
 }
 
-radius          70e-6; // 47.5e-6
+radius          84.0e-6; // Calibrated from 70 um.
 velocity        ( 0.0 0 0 );
 coordStart      ( 0 0 1e-4 );
 timeStop        2.0e-3; // 0.7e-3
 
 beam
 {
-    type        topHat; // topHat, Gaussian
+    type        Gaussian; // topHat, Gaussian
     direction   ( 0 0 -1 );
     waveLength  1e-6;
 }
@@ -52,17 +52,17 @@ source
 
     rayTracingModel
     {
-        nRays           2500;
-        RcutByR         1.0;
+        nRays           3000;
+        RcutByR         1.4;
         writeOBJ        true;
         useSubCellData  true;
 
         scattering
         {
-            threshold   1e-5; // do not scatter if the particle energy contribution is lower
+            threshold   1e-6; // do not scatter if the particle energy contribution is lower
             type        Fresnel;
-            n           3.97; // refractive index
-            k           4.58; // absorptive index
+            n           4.08; // refractive index
+            k           4.83; // absorptive index
         }
     }
 }
