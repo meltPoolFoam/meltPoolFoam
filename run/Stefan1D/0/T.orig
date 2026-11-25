@@ -45,21 +45,29 @@ internalField   #codeStream
         const IOdictionary& d = static_cast<const IOdictionary&>(dict);
         const fvMesh& mesh = refCast<const fvMesh>(d.db());
 
-        #define METAL_TRANSPORT_PROPERTIES(constant) (d.db().lookupObject<IOdictionary>("transportProperties").subDict("metal").get<scalar>(#constant))
-        #define METAL_PROPERTIES(constant) (d.db().lookupObject<IOdictionary>("thermalProperties").subDict("metal").get<scalar>(#constant))
-        #define LIQUID_PROPERTIES(constant) Polynomial<2>(d.db().lookupObject<IOdictionary>("thermalProperties").subDict("metal").subDict("liquid").lookup(#constant)).value(0)
-        #define SOLID_PROPERTIES(constant) Polynomial<2>(d.db().lookupObject<IOdictionary>("thermalProperties").subDict("metal").subDict("solid").lookup(#constant)).value(0)
+        // decomposePar also reads this field, before the solver loads the properties.
+        const IOdictionary transport
+        (
+            IOobject("transportProperties", mesh.time().constant(), mesh,
+                     IOobject::MUST_READ, IOobject::NO_WRITE, false)
+        );
+        const IOdictionary thermal
+        (
+            IOobject("thermalProperties", mesh.time().constant(), mesh,
+                     IOobject::MUST_READ, IOobject::NO_WRITE, false)
+        );
+        const dictionary& metal = transport.subDict("metal");
+        const dictionary& thermalMetal = thermal.subDict("metal");
+        const dictionary& solid = thermalMetal.subDict("solid");
+        const dictionary& liquid = thermalMetal.subDict("liquid");
 
-
-        /*Prepare constats from thermalProperties*/
-		const scalar rho_S = METAL_TRANSPORT_PROPERTIES(rhoSolid);
-	 	const scalar rho_L = METAL_TRANSPORT_PROPERTIES(rho);
-	 	const scalar Cp_S = SOLID_PROPERTIES(CpCoeffs);
-	 	const scalar Cp_L = LIQUID_PROPERTIES(CpCoeffs);
-	 	const scalar k_S = SOLID_PROPERTIES(kappaCoeffs);
-	 	const scalar k_L = LIQUID_PROPERTIES(kappaCoeffs);
-	    const scalar T_m = METAL_PROPERTIES(Tmelting);
-	 	// const scalar H_fus METAL_PROPERTIES(Hfusion);
+        const scalar rho_S = metal.get<scalar>("rhoSolid");
+        const scalar rho_L = metal.get<scalar>("rho");
+        const scalar Cp_S = Polynomial<2>(solid.lookup("CpCoeffs")).value(0);
+        const scalar Cp_L = Polynomial<2>(liquid.lookup("CpCoeffs")).value(0);
+        const scalar k_S = Polynomial<2>(solid.lookup("kappaCoeffs")).value(0);
+        const scalar k_L = Polynomial<2>(liquid.lookup("kappaCoeffs")).value(0);
+        const scalar T_m = thermalMetal.get<scalar>("Tmelting");
 
         const scalar start_time = 100.;
 		const scalar T_0_t = 468.3;
