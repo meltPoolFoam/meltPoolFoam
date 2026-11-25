@@ -20,9 +20,10 @@ CASES=(
     Stefan1D
     horizontalSolidification2D
     verticalSolidification2D
-    singleTrackPrinting
-    singleTrackMeltingReferenceFrame
-    Cunningham2019
+    singleTrackPowderBed316LTutorial
+    singleTrackIN718AMBench2025
+    singleTrackThermocapillary316L
+    stationaryKeyholeTi64Cunningham2019
 )
 
 if [ $# -gt 0 ]; then
