@@ -497,7 +497,7 @@ bool Foam::rayTracingParticle::move
 
             // 2. Compute the reflectivity and absorptivity coefficients
             const scalar R = (1 - transmissivity)*td.scattering().R(cosTheta);
-            const scalar A = 1 - transmissivity - R;;
+            const scalar A = 1 - transmissivity - R;
             DebugPout << " --- reflectivity = " << R << ", absorptivity = " << A << endl;
 
             // 3. Add new particles to the cloud and redistribute the energy to them
