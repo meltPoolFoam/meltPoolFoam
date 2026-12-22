@@ -22,7 +22,7 @@ FoamFile
 
 metal
 {
-    molWeight       40;
+    molWeight       58;
 
     Tmelting        1571;               // Mills
     Tboiling        3070;               // Coen
