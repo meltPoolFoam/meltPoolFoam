@@ -1,0 +1,77 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  dev                                   |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Sources
+// Postovalov et al. (2003), Theory of transport in liquid metals: Calculation of dynamic viscosity.
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+
+phases (metal gas);
+
+metal
+{
+    //transportModel  Newtonian;  //trueArrheniusNewtonian
+    //nu              2.14e-06;   // Wunderlich: nu = 11.4e-07, mu = 4.76e-3
+    transportModel  trueArrheniusNewtonian;
+    trueArrhenius<Newtonian>Coeffs
+    {
+        alpha       3221;               // Postovalov
+        Talpha      1903;
+    };
+    nu   9.1e-7;                        // Postovalov
+    rho             3800;               // Mills
+
+    quasiIncompressible false;
+    momentumRedistribution false;
+    surfTempCorrection     true;
+
+    rhoSolid        3800;               // Mills
+    betaLiquid         0;
+
+    tauCorr         1e10;
+}
+
+gas
+{
+    transportModel  Newtonian;
+
+    nu              2.76e-4; // Fictious gas
+    rho             2.9;     // Fictious gas
+}
+
+sigma
+{
+    type            temperatureDependent;
+    T               T;
+    // 1.5 - 1e-4*T between Tmelting + 100 K and Tboiling, held constant outside
+    sigma           table
+    (
+        (2003   1.2997)     // Tmelting + 100 K
+        (3560   1.1440)     // Tboiling
+    );
+    outOfBounds     clamp;
+}
+
+  surfaceTensionForceModel fitParaboloid;
+  accelerationForceModel gravity;
+  deltaFunctionModel alphaCSF;
+
+
+beta            beta            [ K^-1 ]          0.0;
+mushyCoeff      mushyCoeff      [ kg/m^3/s ]     5e+8;
+qMushyCoeff     qMushyCoeff                     1e-15;
+
+// ************************************************************************* //

@@ -1,0 +1,63 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  dev                                   |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      thermalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Sources
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+// Cao and Yuan (2019), Materials 12, 2272. doi:10.3390/ma12142272.
+// Coen et al. (2022), Methodology and experimental validation of analytical melt pool models for laser powder bed fusion.
+
+metal
+{
+    molWeight       58;
+
+    Tmelting        1571;               // Mills
+    Tboiling        3070;               // Coen
+    Tcritical       5000; // maximum temperature in Clausius-Clapeyron equation
+
+    Hfusion         2.1e5;              // Mills
+    Hvapour         7.34e6;             // Cao and Yuan
+
+
+    solid
+    {
+        kappaCoeffs (4.77 1.75e-2);     // Mills
+        CpCoeffs    (386 0.19);         // Mills
+}
+
+    liquid
+    {
+        kappaCoeffs (29.6 0);           // Mills
+        CpCoeffs    (720 0);            // Mills
+    }
+}
+
+gas
+{
+    molWeight       39.95; // for Argon
+    kappaCoeffs     (0.1 0);
+    CpCoeffs        (720 0); // = 2.5*R/M;
+}
+
+sigmoid         erf; // tanh or cut
+
+solidificationFields
+{
+    enabled     no; // compute and write solidification(Gradient|Speed)
+    alphaTol    0.5;
+}
+
+// ************************************************************************* //

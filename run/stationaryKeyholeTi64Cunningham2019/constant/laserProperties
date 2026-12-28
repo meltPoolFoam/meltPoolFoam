@@ -1,0 +1,70 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  dev                                   |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      laserProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+power           156;
+power_
+{
+    type        sine;
+    level       113;
+    amplitude   50;
+    period      1e-4;
+    scale       1;
+}
+
+radius          84.0e-6; // Calibrated from 70 um.
+velocity        ( 0.0 0 0 );
+coordStart      ( 0 0 1e-4 );
+timeStop        2.0e-3; // 0.7e-3
+
+beam
+{
+    type        Gaussian; // topHat, Gaussian
+    direction   ( 0 0 -1 );
+    waveLength  1e-6;
+}
+
+source
+{
+    type    rayTracing; // rayTracing
+
+    gradAlphaModel
+    {
+        absorption
+        {
+            type    constant; // biConstant
+            absorptivity    0.40; //
+        }
+    }
+
+    rayTracingModel
+    {
+        nRays           3000;
+        RcutByR         1.4;
+        writeOBJ        true;
+        useSubCellData  true;
+
+        scattering
+        {
+            threshold   1e-6; // do not scatter if the particle energy contribution is lower
+            type        Fresnel;
+            n           4.08; // refractive index
+            k           4.83; // absorptive index
+        }
+    }
+}
+
+// ************************************************************************* //

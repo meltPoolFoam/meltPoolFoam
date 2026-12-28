@@ -90,6 +90,12 @@ class incompressibleGasMetalMixture
             
 	    //- Flag to turn off evaporation effects
             const bool evaporationConsidered_;
+           
+           //- Flag to enable surface temperature correction
+            const bool surfTempCorrection_;
+
+           //- Surface temperature field [K]
+            volScalarField Tsurf_;
 
             //- Melting density change [kg/m^3]
             const scalar rhoJump_;
@@ -167,6 +173,18 @@ public:
 
             tmp<surfaceScalarField> momentumRedistributor(volScalarField& rho) const;
 
+            //- Access surface temperature (returns corrected or bulk T)
+	    const volScalarField& Tsurf() const
+             {
+	      return Tsurf_;
+             }
+
+            //- Is the surface temperature correction enabled?
+            bool surfTempCorrection() const
+            {
+                return surfTempCorrection_;
+            }
+
             //- Return the metal density [kg/m^3]
             const volScalarField& rhoM() const
             {
@@ -187,6 +205,9 @@ public:
 
             //- Correct enthalpy-dependent fields
             void correctThermo() override;
+
+            //- Update surface temperature using laser source and conductivity
+            void updateTsurf();
 };
 
 

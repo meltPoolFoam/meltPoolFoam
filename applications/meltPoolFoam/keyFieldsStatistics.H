@@ -18,6 +18,12 @@ const scalar maxTemp = gMax(T);
 Info<< "Temperature mean: " << meanTemp
     << " max: " << maxTemp << endl;
 
+if (mixture.surfTempCorrection())
+{
+    Info<< "Surface temperature max: "
+        << gMax(mixture.Tsurf().primitiveField()) << endl;
+}
+
 const scalar meanVelocity = gSum(mag(U.primitiveField()))/nCellsGlobal;
 const scalar maxVelocity = gMax(mag(U.primitiveField()));
 

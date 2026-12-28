@@ -1,0 +1,62 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  dev                                   |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      thermalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Sources
+// Kim (1975), Thermophysical Properties of Stainless Steels.
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+// Pichler et al. (2020), Measurements of thermophysical properties of solid and liquid NIST SRM 316L stainless steel.
+
+metal
+{
+    molWeight       55.95; // for 0.691Fe + 0.183Cr + 0.114Ni + 0.012Mo
+
+    Tmelting        1700;               // Kim
+    Tboiling        3090; // Kim
+    Tcritical       4500; // maximum temperature in Clausius-Clapeyron equation
+
+    Hfusion         2.9e5;              // Pichler
+    Hvapour         7.41e6;             // Kim
+
+    solid
+    {
+        kappaCoeffs (10.865 1.4e-2);    // Mills
+        CpCoeffs    (459.0 0.1328);     // Kim
+}
+
+    liquid
+    {
+        kappaCoeffs (5.54 1.31e-2);     // Mills
+        CpCoeffs    (769.9 0);          // Kim
+    }
+}
+
+gas
+{
+    molWeight       39.95; // for Argon
+    kappaCoeffs     (2.1527e-2 2.67e-5);
+    CpCoeffs        (520 0); // = 2.5*R/M;
+}
+
+sigmoid         erf; // tanh or cut
+
+solidificationFields
+{
+    enabled     no; // compute and write solidification(Gradient|Speed)
+    alphaTol    0.5;
+}
+
+// ************************************************************************* //

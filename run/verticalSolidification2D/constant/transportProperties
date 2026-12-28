@@ -24,6 +24,7 @@ metal
     rho             2475;       // Kim: at T = 1700
 
     quasiIncompressible true;
+    evaporationConsidered false;
 
     rhoSolid        2700;
     betaLiquid      -1.41e-04;

@@ -1,0 +1,73 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  dev                                   |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Sources
+// Kim (1975), Thermophysical Properties of Stainless Steels.
+// Mills (2002), Recommended Values of Thermophysical Properties for Selected Commercial Alloys.
+
+phases (metal gas);
+
+metal
+{
+    //transportModel  Newtonian;
+    transportModel  trueArrheniusNewtonian;
+    trueArrhenius<Newtonian>Coeffs
+    {
+        alpha       5490;               // Kim
+        Talpha      1700;
+    };
+    nu              8.56e-07;           // Kim
+    rho             7256;               // Constant liquid density set equal to rhoSolid.
+
+    quasiIncompressible false;
+    momentumRedistribution true;
+
+    rhoSolid        7256;               // Mills
+    betaLiquid      0;
+    tauCorr             1e12;
+}
+
+gas
+{
+    transportModel  Newtonian;
+
+    nu              2.76e-4;
+    rho             2.9;
+}
+
+sigma
+{
+    type            temperatureDependent;
+    sigma           polynomial
+    (
+        (1.5                            0)
+        (12.5e-05                           1)
+        (0.0                                2)
+   );
+}
+
+
+surfaceTensionForceModel fitParaboloid;
+accelerationForceModel gravity;
+deltaFunctionModel alphaCSF;
+
+
+beta            beta            [ K^-1 ]          0.0;
+mushyCoeff      mushyCoeff      [ kg/m^3/s ]     5e+8;
+qMushyCoeff     qMushyCoeff                     1e-15;
+
+// ************************************************************************* //
